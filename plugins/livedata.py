@@ -245,10 +245,18 @@ def _peak_status(now=None):
 #  Data sources
 # -----------------------------------------------------------------------------
 
+FX_URL = "https://api.frankfurter.dev/v1/latest"
+# Same query and JSON shape (ECB reference rates); only used when FX_URL fails.
+FX_FALLBACK_URL = "https://allratestoday.com/api/compat/frankfurter/latest"
+
+
 async def get_fx_rate(base="USD", symbol="INR"):
     """Live forex rate from frankfurter (ECB reference rates, no key needed)."""
-    url = f"https://api.frankfurter.dev/v1/latest?base={base}&symbols={symbol}"
-    data = await cached("fx", url)
+    query = f"?base={base}&symbols={symbol}"
+    try:
+        data = await cached("fx", FX_URL + query)
+    except Exception:
+        data = await cached("fx", FX_FALLBACK_URL + query)
     return float(data["rates"][symbol]), data.get("date")
 
 
